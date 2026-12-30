@@ -1,5 +1,7 @@
 # LifeLink
 
+[Phone installation and sharing](docs/mobile.md) · [Offline interactive simulation](demo/tour.html)
+
 An academic application for coordinating blood requests and tracking staff-confirmed stock. No patient names are required. No stock, institution, donor or emergency is seeded. Use fictitious data in an isolated demonstration. Contact emergency services and the hospital directly in an emergency. This software has no clinical validation.
 
 ## Run locally

@@ -1,3 +1,4 @@
+import { PhoneNav, PhoneHome, Install, NetworkStatus } from "./Phone";
 import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Link, useLocation } from "react-router-dom";
@@ -382,6 +383,8 @@ function Access({ run, busy }) {
           )}
           <Field
             type="email"
+            autoComplete="username"
+            autoCapitalize="none"
             title="Email address"
             name="email"
             placeholder="you@example.com"
@@ -392,6 +395,7 @@ function Access({ run, busy }) {
             name="password"
             title="Password"
             icon={LockKeyhole}
+            autoComplete={reg ? "new-password" : "current-password"}
             minLength={10}
             placeholder={reg ? "At least 10 characters" : "Enter your password"}
           />
@@ -407,6 +411,7 @@ function Access({ run, busy }) {
           </div>
         </form>
       </div>
+      <Install ta={ta} />
       <footer>
         <ShieldCheck />
         Academic system · For emergencies, contact your hospital immediately.
@@ -431,7 +436,9 @@ function Table({ data, fields, actions }) {
           {data.map((x, i) => (
             <tr key={x.id || i}>
               {Object.entries(fields).map(([k, f]) => (
-                <td key={k}>{typeof f === "function" ? f(x) : x[f]}</td>
+                <td key={k} data-label={t(k)}>
+                  {typeof f === "function" ? f(x) : x[f]}
+                </td>
               ))}
               {actions && (
                 <td>
@@ -522,7 +529,14 @@ function Search({ data, org }) {
             Confirmed: "quantity",
             "Stale units": "stale",
             "Last confirmation": (x) => date(x.confirmed),
-            Contact: (x) => org(x.bank).phone,
+            Contact: (x) => {
+              const phone = org(x.bank).phone;
+              return phone && /^[+0-9() -]+$/.test(phone) ? (
+                <a href={"tel:" + phone.replace(/[^+0-9]/g, "")}>{phone}</a>
+              ) : (
+                phone
+              );
+            },
           }}
         />
         <p>
@@ -871,6 +885,15 @@ function Dashboard({ data, act, live }) {
   );
   return (
     <div className="workspace">
+      <PhoneNav
+        role={role}
+        nav={nav}
+        page={page}
+        ta={ta}
+        t={t}
+        logout={() => act("logout")}
+        count={pending.length}
+      />
       <aside>
         <Logo />
         <nav>
@@ -907,64 +930,69 @@ function Dashboard({ data, act, live }) {
           </div>
         </header>
         <p className="notice">
-          Academic use only · Contact emergency services directly. Do not wait
-          for a match.
+          {ta
+            ? "அவசர உதவிக்கு மருத்துவமனையை நேரடியாக அணுகவும்."
+            : "Demo only · In an emergency, call your hospital now."}
         </p>
         {page === "Overview" && (
           <>
-            <div className="metrics">
-              {Object.entries({
-                "Confirmed units": counts.reduce((a, x) => a + x.units, 0),
-                "Verified banks": orgs.filter((o) => o.role === "bank").length,
-                ...(donor
-                  ? { "New invitations": pending.length }
-                  : admin
-                    ? {
-                        "Pending reviews": accounts.filter((x) => !x.verified)
-                          .length,
-                      }
-                    : { "Active requests": cases.filter(active).length }),
-              }).map(([k, v]) => (
-                <div className="card" key={k}>
-                  {k}
-                  <h2>{v}</h2>
+            <PhoneHome data={data} nav={nav} ta={ta} t={t} />
+            <div className="desktopOverview">
+              <div className="metrics">
+                {Object.entries({
+                  "Confirmed units": counts.reduce((a, x) => a + x.units, 0),
+                  "Verified banks": orgs.filter((o) => o.role === "bank")
+                    .length,
+                  ...(donor
+                    ? { "New invitations": pending.length }
+                    : admin
+                      ? {
+                          "Pending reviews": accounts.filter((x) => !x.verified)
+                            .length,
+                        }
+                      : { "Active requests": cases.filter(active).length }),
+                }).map(([k, v]) => (
+                  <div className="card" key={k}>
+                    {k}
+                    <h2>{v}</h2>
+                  </div>
+                ))}
+              </div>
+              <div className="card">
+                <h2>{bank ? "Your inventory" : "Network inventory"}</h2>
+                {counts.some((x) => x.units) ? (
+                  <Chart data={counts} keys={["units"]} axis="group" bar />
+                ) : (
+                  <p>No confirmed stock reported.</p>
+                )}
+              </div>
+              {bank && (
+                <div className="notice">
+                  Low stock (under 3 across components):{" "}
+                  {counts
+                    .filter((x) => x.units < 3)
+                    .map((x) => x.group)
+                    .join(", ") || "None"}{" "}
+                  · {available.filter((x) => x.expires - now() < 172800).length}{" "}
+                  expiring within 48 hours
                 </div>
-              ))}
-            </div>
-            <div className="card">
-              <h2>{bank ? "Your inventory" : "Network inventory"}</h2>
-              {counts.some((x) => x.units) ? (
-                <Chart data={counts} keys={["units"]} axis="group" bar />
+              )}
+              {donor ? (
+                invitations
+              ) : admin ? (
+                <Link to="/Accounts">Review institutions →</Link>
               ) : (
-                <p>No confirmed stock reported.</p>
+                requests
               )}
             </div>
-            {bank && (
-              <div className="notice">
-                Low stock (under 3 across components):{" "}
-                {counts
-                  .filter((x) => x.units < 3)
-                  .map((x) => x.group)
-                  .join(", ") || "None"}{" "}
-                · {available.filter((x) => x.expires - now() < 172800).length}{" "}
-                expiring within 48 hours
-              </div>
-            )}
-            {donor ? (
-              invitations
-            ) : admin ? (
-              <Link to="/Accounts">Review institutions →</Link>
-            ) : (
-              requests
-            )}
           </>
         )}
         {page === "Blood search" && <Search data={data} org={org} />}
         {page === "Requests" && (
           <>
             {!bank && (
-              <div className="card">
-                <h2>{t("New request")}</h2>
+              <details className="card newCase" open={!hospital}>
+                <summary>{t("New request")}</summary>
                 {hospitals.length ? (
                   <form className="gridform" onSubmit={submit("request")}>
                     {!hospital && (
@@ -997,7 +1025,7 @@ function Dashboard({ data, act, live }) {
                 ) : (
                   <p>Waiting for a verified hospital.</p>
                 )}
-              </div>
+              </details>
             )}
             {requests}
           </>
@@ -1266,6 +1294,7 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <HashRouter>
+    <NetworkStatus />
     <App />
   </HashRouter>,
 );

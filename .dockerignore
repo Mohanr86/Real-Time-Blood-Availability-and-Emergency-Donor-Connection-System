@@ -12,3 +12,5 @@
 **/node_modules
 **/dist
 **/__pycache__
+!frontend/public
+!frontend/public/**

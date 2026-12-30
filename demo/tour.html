@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LifeLink • Interactive walkthrough</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f8fa;color:#242638;margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:470px;margin:auto;padding:20px 18px}header,.summary,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:22px}strong{font-size:24px;letter-spacing:-1px}em{color:#d81740;font-style:normal}small{display:block;font-size:13px;color:#66697b}h1,h2{letter-spacing:-.04em;margin:6px 0}h1{font-size:26px}h2{font-size:21px}p{margin:8px 0;color:#55596c}section,.summary{border-radius:20px;background:white;padding:18px;margin-top:16px;border:1px solid #eee}button,select{font:inherit;cursor:pointer;min-height:48px;background:white;border:1px solid #dedfe4;border-radius:12px;padding:10px 12px;color:#292939}button{color:#c71137;font-weight:600}select{width:100%;margin-top:6px;font-weight:600}button.main{width:100%;background:#d81740;border:0;color:#fff;margin-top:12px}button.main:hover{background:#b31335}.summary{background:linear-gradient(130deg,#ffedf2,#ffdfdd)}img{width:43%}.summary b{font-size:32px;color:#c11234}progress{width:100%;accent-color:#d81740;height:10px}details{margin:20px 0}li{margin-bottom:5px;font-size:14px}.tag{font-weight:600;color:#a21b32;background:#ffebef;border-radius:20px;padding:6px 12px;font-size:13px}label{font-size:14px}summary{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #2973a7}
+</style>
+<main>
+<header><strong>♥ Life<em>Link</em></strong><button id="reset">Restart</button></header>
+<p class="tag">Offline simulation · No real requests</p>
+<p>Try each role in a sample two-unit emergency. Nothing leaves your device.</p>
+<label>View as<select id="role"><option>Patient</option><option>Hospital</option><option>Blood bank</option><option>Donor</option><option>Administrator</option></select></label>
+<div aria-live="polite" id="panel"></div>
+<details><summary>Activity history</summary><ol id="log"></ol></details>
+<small>Fictional data for learning only. This walkthrough skips real waiting times. Clinical decisions belong to qualified professionals. Contact emergency services directly for real emergencies.</small>
+</main>
+<script>
+const steps=[
+ [0,'Request blood','Send a request for two O+ plasma units to Demo Hospital.','Submit request','Ready to start'],
+ [1,'Review request','Check the sample request and assign emergency priority.','Verify and search','Submitted'],
+ [2,'Reserve stock','One simulated unit is available. Hold it for this case.','Reserve DEMO-01','Verified'],
+ [3,'Donation invitation','One more unit is needed. Accept a visit to Demo Bank.','Accept demo visit','Searching donors'],
+ [2,'Visit review','Record the fictional screening outcome. A visit alone cannot provide cleared stock.','Record screening passed','Visit accepted'],
+ [2,'New collection','Track a new demo label in quarantine, separate from cleared units.','Record collection','Screened'],
+ [2,'Review testing','The second unit stays in quarantine.','Record testing passed','Quarantined'],
+ [2,'Review processing','Staff confirm processing for the simulated unit.','Record processing complete','Tested'],
+ [2,'Staff clearance','Record qualified staff approval in this example.','Clear DEMO-02','Processed'],
+ [2,'Reserve second unit','The simulated second unit can now be held.','Reserve DEMO-02','Cleared'],
+ [2,'Authorize transfer','Both demo labels are reserved for Demo Hospital.','Approve and issue both','Reserved'],
+ [1,'First delivery','Acknowledge the first label only.','Receive DEMO-01','Issued'],
+ [1,'Final delivery','Confirm the remaining unit to close the request.','Receive DEMO-02','Partially fulfilled'],
+ [4,'Review completed case','The hospital received both units. Recruitment has stopped. Review the activity history below.','Review history','Fulfilled']
+];
+let step=0;
+const role=document.querySelector('#role'),panel=document.querySelector('#panel'),log=document.querySelector('#log');
+function render(){
+ const [actor,title,help,action,status]=steps[step];
+ const active=role.selectedIndex===actor;
+ const captions=['Track your case','Verify requests and confirm receipts','Manage stock and visits','See donation invitations','Monitor case progress'];
+ panel.innerHTML='<div class="summary"><div><b>O+ Plasma</b><br>2 units · Demo Hospital</div><img alt="" src="../frontend/src/art.svg"></div><section><div class="row"><b>'+status+'</b><small>'+Math.max(0,step-11)+'/2 received</small></div><progress max="13" value="'+step+'"></progress><h2>'+(active?title:captions[role.selectedIndex])+'</h2><p>'+(active?help:'Next step · '+title)+'</p><button class="main">'+(active?action:'Switch to '+role.options[actor].text+' →')+'</button></section>';
+ panel.querySelector('button').onclick=()=>{
+   if(!active)role.selectedIndex=actor;
+   else if(step===13){document.querySelector('details').open=true;log.scrollIntoView();return}
+   else {const li=document.createElement('li');li.textContent=role.value+' · '+action;log.append(li);step++}
+   render();
+ };
+}
+role.onchange=render;
+document.querySelector('#reset').onclick=()=>{step=0;role.selectedIndex=0;log.replaceChildren();document.querySelector('details').open=false;render()};
+render();
+</script></html>

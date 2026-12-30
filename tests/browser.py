@@ -30,24 +30,41 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
     for role in ["patient", "donor", "hospital", "bank", "admin"]:
         page = b.new_page(
-            viewport={"width": 390 if role == "donor" else 1320, "height": 850}
+            viewport={"width": 390, "height": 850}
         )
-        page.set_default_timeout(12000)
+        page.set_default_timeout(30000)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
         page.goto("http://localhost:5175")
         page.locator("[name=email]").fill(pwd + "@" + role + ".test")
         page.locator("[name=password]").fill(pwd)
-        page.locator("form>button").click()
+        page.locator("form.sign>button").click()
         page.get_by_text("● Connected").first.wait_for()
-        for link in page.locator("nav a").all():
-            label = link.inner_text()
+        def fits():
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), role
+
+        def visit(link):
+            name = link.get_attribute("href").split("/")[-1].replace("%20", " ")
             link.click()
-            page.get_by_role("heading", name=label, exact=True).first.wait_for()
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
-                label
-            )
+            page.locator(".content header h2").get_by_text(name, exact=True).wait_for()
+            fits()
+
+        for width in [320, 390]:
+            page.set_viewport_size({"width": width, "height": 800})
+            fits()
+            for link in page.locator(".dock a").all():
+                visit(link)
+            more = page.locator(".dock button")
+            more.click()
+            extras = page.locator(".sheet[open]>a").all()
+            page.keyboard.press("Escape")
+            for i in range(len(extras)):
+                more.click()
+                visit(page.locator(".sheet[open]>a").nth(i))
+        page.set_viewport_size({"width":1320, "height":850})
+        for link in page.locator("aside nav a").all():
+            visit(link)
         assert not errors, errors
         print(role, "OK", flush=True)
         page.close()

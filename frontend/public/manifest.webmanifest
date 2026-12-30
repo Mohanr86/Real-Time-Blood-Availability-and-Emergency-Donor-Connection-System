@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "LifeLink Blood Network",
+  "short_name": "LifeLink",
+  "description": "Find confirmed blood stock and coordinate donation visits.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#fff8f8",
+  "icons": [
+    {"src":"/icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"/icon-512.png","type":"image/png","sizes":"512x512"},
+    {"src":"/icon-512.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ]
+}

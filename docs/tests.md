@@ -33,3 +33,7 @@ Selected by validation MAE on this fixture only — Random forest.
 ## Compose smoke checks
 
 The Nginx web page rendered in Chromium. A request through Nginx to /api/dashboard without credentials returned 401 as expected. The API started, PostgreSQL health check passed, and the Celery worker returned pong through Redis. The operational database contained zero accounts and zero units. Replaying all seven backend tests inside the API image with a temporary SQLite database also passed, with three dependency warnings including a pandas timedelta spelling deprecation. This checks the installed container dependencies separately from the host PostgreSQL test. The backend Ruff check passed.
+
+## Mobile update
+
+All five roles passed browser navigation at 320, 390 and 1320 CSS pixels using an isolated test database. Chromium at 390 pixels also loaded the production demo for all five roles. Offline reload showed the reconnect message and retry returned to sign-in. After the hospital form was collapsed the patient and hospital paths were checked again. The standalone simulation passed 13 actions and reset when its HTML was loaded into Chromium. This browser blocks direct file navigation. The web build, both Vitest tests and Expo Android and iOS exports passed. The optional HTTPS Compose configuration passed syntax validation with a placeholder domain. No public server, device installation, native signing or app store submission was tested.
