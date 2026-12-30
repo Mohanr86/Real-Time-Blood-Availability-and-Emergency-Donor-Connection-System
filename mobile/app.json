@@ -1,0 +1,1 @@
+{"expo":{"name":"LifeLink","slug":"lifelink","android":{"package":"org.lifelink.academic"},"plugins":["expo-location","expo-secure-store","expo-notifications"]}}

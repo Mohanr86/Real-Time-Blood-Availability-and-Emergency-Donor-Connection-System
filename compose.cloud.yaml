@@ -1,0 +1,13 @@
+services:
+  api:
+    build:
+      secrets: [trust]
+  worker:
+    build:
+      secrets: [trust]
+  web:
+    build:
+      secrets: [trust]
+secrets:
+  trust:
+    file: /etc/ssl/certs/ca-certificates.crt

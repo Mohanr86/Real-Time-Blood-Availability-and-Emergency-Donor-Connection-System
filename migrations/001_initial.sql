@@ -1,0 +1,12 @@
+BEGIN;
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE TABLE IF NOT EXISTS accounts (id VARCHAR PRIMARY KEY, data JSON NOT NULL);
+CREATE TABLE IF NOT EXISTS units (id VARCHAR PRIMARY KEY, data JSON NOT NULL);
+CREATE TABLE IF NOT EXISTS requests (id VARCHAR PRIMARY KEY, data JSON NOT NULL);
+CREATE TABLE IF NOT EXISTS invitations (id VARCHAR PRIMARY KEY, data JSON NOT NULL);
+CREATE TABLE IF NOT EXISTS events (id VARCHAR PRIMARY KEY, data JSON NOT NULL);
+CREATE TABLE IF NOT EXISTS forecasts (id VARCHAR PRIMARY KEY, data JSON NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS unique_label ON units ((data->>'bank'),(data->>'code'));
+CREATE UNIQUE INDEX IF NOT EXISTS unique_invitation ON invitations ((data->>'case'),(data->>'donor'));
+CREATE UNIQUE INDEX IF NOT EXISTS unique_email ON accounts ((data->>'email')) WHERE (data->>'email')<>'';
+COMMIT;

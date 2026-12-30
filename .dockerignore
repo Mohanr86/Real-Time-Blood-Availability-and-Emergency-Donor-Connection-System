@@ -1,0 +1,14 @@
+*
+!backend
+!backend/*.py
+!backend/requirements.txt
+!frontend
+!frontend/src
+!frontend/src/**
+!frontend/*.json
+!frontend/*.html
+!frontend/vite.config.js
+!frontend/nginx.conf
+**/node_modules
+**/dist
+**/__pycache__

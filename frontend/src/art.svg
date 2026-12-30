@@ -1,0 +1,27 @@
+<svg viewBox="0 0 590 335" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="red" x2=".9" y2=".7"><stop stop-color="#ff8178"/><stop offset=".58" stop-color="#f43250"/><stop offset="1" stop-color="#bc0d3b"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffd9d7"/></linearGradient>
+<filter id="s" x="-50%" width="200%" y="-50%" height="200%"><feDropShadow dx="3" dy="13" stdDeviation="10" flood-color="#9f1131" flood-opacity=".17"/></filter>
+</defs>
+<ellipse fill="#ffdfe1" cx="290" cy="303" rx="240" ry="15"/>
+<circle cx="294" cy="174" r="155" fill="#ffe1e2"/>
+<circle cx="294" cy="174" r="170" fill="none" stroke="#fdbfc6" stroke-dasharray="5 7"/>
+<path d="M174 251 C174 347 64 300 78 234 S18 179 32 242 S100 304 124 305 H380 Q455 309 444 255" stroke="#e52b4a" stroke-width="6" fill="none"/>
+<g transform="rotate(-11 176 168)" filter="url(#s)">
+<rect x="112" y="34" width="79" height="52" rx="16" fill="none" stroke="#ffaaa9" stroke-width="10"/>
+<path fill="#e35362" d="M131 234h21v39h-21zm55 0h21v39h-21z"/>
+<rect x="70" y="60" width="188" height="194" rx="29" fill="url(#glass)" stroke="#ffa3a6" stroke-width="4"/>
+<path d="M82 112q30-16 81 0t83-1v103q0 26-24 26H106q-24 0-24-25z" fill="url(#red)"/>
+<rect x="101" y="125" width="102" height="87" rx="12" fill="#fff"/>
+<path d="M142 138h20v18h18v20h-18v18h-20v-18h-18v-20h18z" fill="#ee3451"/>
+<path d="M219 132h24m-15 20h15m-24 20h24m-15 20h15m-24 20h24" stroke="#ffcbca" stroke-width="4"/>
+</g>
+<g filter="url(#s)" transform="rotate(8 365 180)">
+<path d="M365 281C331 255 225 193 225 122C225 46 314 23 365 87C415 23 505 46 505 122C505 193 403 255 365 281" fill="url(#red)"/>
+<path d="M251 110q9-32 41-33" fill="none" stroke="#ffaea5" stroke-width="10" stroke-linecap="round"/>
+<path d="M245 152h59l19-30 22 66 26-95 24 78 16-19h74" stroke="white" stroke-width="9" fill="none" stroke-linejoin="round"/>
+</g>
+<g filter="url(#s)"><path d="M461 200q-44 55-44 79a44 44 0 0088 0q0-24-44-79" fill="url(#red)"/><path d="M433 279q0 15 14 21" stroke="#ff958b" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+<path d="M48 91h34M65 74v34m453 65h35m-17-17v35M322 21h20m-10-10v20" stroke="#fc9198" stroke-linecap="round" stroke-width="9"/>
+</svg>
