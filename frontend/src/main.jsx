@@ -51,6 +51,7 @@ const groups = "A+ A- B+ B- AB+ AB- O+ O-".split(" "),
     "Plasma",
     "Cryoprecipitate",
   ];
+const demo = import.meta.env.VITE_PUBLIC_DEMO === "true";
 const roles = {
   patient: "Patient / Caregiver",
   donor: "Blood donor",
@@ -217,6 +218,7 @@ function Position({ user = {}, required = true, update }) {
     return () => delete window.gps;
   }, [update]);
   function locate() {
+    if (demo) return window.gps({ lat: 13.08, lon: 80.27 });
     if (window.ReactNativeWebView) return bridge({ gps: true });
     navigator.geolocation.getCurrentPosition(
       (p) => window.gps({ lat: p.coords.latitude, lon: p.coords.longitude }),
@@ -227,7 +229,7 @@ function Position({ user = {}, required = true, update }) {
     <>
       <button type="button" className="light" onClick={locate}>
         <MapPin />
-        {t("Use my location")}
+        {demo ? "Use sample location" : t("Use my location")}
       </button>
       <div className="pair">
         {["lat", "lon"].map((k, i) => (
@@ -267,10 +269,16 @@ function Preferences({ user = {} }) {
       {opt && (
         <>
           <Position user={user} />
-          <label>
-            <input type="checkbox" name="push" defaultChecked={!!user.topic} />{" "}
-            Enable optional private ntfy channel
-          </label>
+          {!demo && (
+            <label>
+              <input
+                type="checkbox"
+                name="push"
+                defaultChecked={!!user.topic}
+              />{" "}
+              Enable optional private ntfy channel
+            </label>
+          )}
           {user.topic && (
             <p style={{ overflowWrap: "anywhere" }}>
               Private topic for your authorized ntfy server: {user.topic}
@@ -302,6 +310,85 @@ function values(form) {
   for (let k of ["due", "expires", "collected"])
     if (d[k]) d[k] = Math.floor(Date.parse(d[k]) / 1000);
   return d;
+}
+function DemoAccess({ run, busy }) {
+  const icons = {
+    patient: HeartPulse,
+    donor: Droplet,
+    hospital: ClipboardList,
+    bank: Activity,
+    admin: ShieldCheck,
+  };
+  return (
+    <main className="access">
+      <header>
+        <Logo />
+        <Language />
+      </header>
+      <div className="intro">
+        <section>
+          <div className="kicker">
+            <Activity /> Interactive demo
+          </div>
+          <h1>
+            One request.
+            <br />
+            <em>Five roles.</em>
+          </h1>
+          <p>
+            Follow two units of O+ plasma from a sample request to hospital
+            receipt.
+          </p>
+          <img src={art} alt="" />
+        </section>
+        <div className="card chooser">
+          <h2>{ta ? "பாத்திரத்தைத் தேர்வு செய்க" : "Choose a dashboard"}</h2>
+          <p>
+            Simulation only. Use fictional data. Your browser shares one case
+            across all five roles for up to two hours.
+          </p>
+          {Object.entries(roles).map(([role, name]) => {
+            const Icon = icons[role];
+            return (
+              <button
+                className="light"
+                disabled={busy}
+                key={role}
+                onClick={() =>
+                  run(async () => {
+                    const r = await api.post("/demo", { role });
+                    store(r.data);
+                    location.hash = "/Overview";
+                  })
+                }
+              >
+                <Icon />
+                {t(name)}
+                <ArrowRight />
+              </button>
+            );
+          })}
+          <details>
+            <summary>How to try the emergency workflow</summary>
+            <p>
+              Start with Hospital → Requests. Verify the sample as Emergency.
+              Switch to Blood bank and reserve DEMO-01. As Donor, accept a visit
+              before the deadline.
+            </p>
+            <p>
+              In Blood bank → Appointments, simulate screening, record DEMO-02
+              as O+ Plasma with past collection and future expiry, then record
+              testing, processing and clearance. Reserve it under Requests.
+              Issue both labels under Inventory. Confirm each in Hospital →
+              Requests. Check the final status as Patient and review the
+              Administrator audit log.
+            </p>
+          </details>
+        </div>
+      </div>
+      <Install ta={ta} />
+    </main>
+  );
 }
 function Access({ run, busy }) {
   const [reg, set] = state(false),
@@ -627,24 +714,44 @@ function Forecast({ reports, act }) {
     <>
       <div className="card">
         <h2>Demand planning</h2>
-        <p>
-          Upload authorized daily CSV with
-          date,demand,inventory,shortage,expiring. At least 42 consecutive days,
-          ending within 30 days. Planning only.
-        </p>
-        <form
-          className="gridform"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            let d = values(e.target);
-            d.csv = await d.csv.text();
-            act("forecast", d);
-          }}
-        >
-          <Blood />
-          <Field type="file" accept=".csv" name="csv" title="Daily history" />
-          <button>Evaluate models</button>
-        </form>
+        {demo ? (
+          <>
+            <p>Evaluate the models using fictional O+ plasma history.</p>
+            <button
+              onClick={() =>
+                act("forecast", { group: "O+", component: "Plasma" })
+              }
+            >
+              Run sample forecast
+            </button>
+          </>
+        ) : (
+          <>
+            <p>
+              Upload authorized daily CSV with
+              date,demand,inventory,shortage,expiring. At least 42 consecutive
+              days, ending within 30 days. Planning only.
+            </p>
+            <form
+              className="gridform"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                let d = values(e.target);
+                d.csv = await d.csv.text();
+                act("forecast", d);
+              }}
+            >
+              <Blood />
+              <Field
+                type="file"
+                accept=".csv"
+                name="csv"
+                title="Daily history"
+              />
+              <button>Evaluate models</button>
+            </form>
+          </>
+        )}
       </div>
       {!reports.length && <p>Insufficient Historical Data.</p>}
       {[...reports]
@@ -917,6 +1024,11 @@ function Dashboard({ data, act, live }) {
         </button>
       </aside>
       <main className="content">
+        {demo && (
+          <button className="demoSwitch" onClick={() => act("logout")}>
+            <Users /> {ta ? "பாத்திரத்தை மாற்று" : "Switch role"} · Demo only
+          </button>
+        )}
         <header>
           <div>
             <small>
@@ -1124,7 +1236,7 @@ function Dashboard({ data, act, live }) {
                 <button>{t("Save preferences")}</button>
               </form>
             )}
-            {me.staff && (
+            {!demo && me.staff && (
               <>
                 <h3>Organization staff</h3>
                 <form className="gridform" onSubmit={submit("inviteStaff")}>
@@ -1145,17 +1257,24 @@ function Dashboard({ data, act, live }) {
                 />
               </>
             )}
-            <form className="gridform" onSubmit={submit("changePassword")}>
-              <Field type="password" name="password" title="Current password" />
-              <Field
-                type="password"
-                name="newPassword"
-                title="New password"
-                minLength={10}
-              />
-              <button>Change password & sign out</button>
-            </form>
-            {(donor || role === "patient") &&
+            {!demo && (
+              <form className="gridform" onSubmit={submit("changePassword")}>
+                <Field
+                  type="password"
+                  name="password"
+                  title="Current password"
+                />
+                <Field
+                  type="password"
+                  name="newPassword"
+                  title="New password"
+                  minLength={10}
+                />
+                <button>Change password & sign out</button>
+              </form>
+            )}
+            {!demo &&
+              (donor || role === "patient") &&
               btn("Delete account", "delete", me)}
           </div>
         )}
@@ -1286,6 +1405,8 @@ function App() {
       )}
       {data ? (
         <Dashboard data={data} act={act} live={live} />
+      ) : demo ? (
+        <DemoAccess run={run} busy={busy} />
       ) : (
         <Access run={run} busy={busy} />
       )}

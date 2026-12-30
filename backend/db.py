@@ -2,6 +2,7 @@ import os
 import time
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 
 from sqlalchemy import JSON, String, create_engine, select, text
 from sqlalchemy.ext.mutable import MutableDict
@@ -9,6 +10,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, mapped_column
 
 engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///lifelink.db"))
 pg = engine.dialect.name == "postgresql"
+session_engine = ContextVar("session_engine", default=None)
 
 
 class Base(DeclarativeBase):
@@ -54,7 +56,7 @@ def init():
 
 @contextmanager
 def transaction(write=True):
-    with Session(engine) as s, s.begin():
+    with Session(session_engine.get() or engine) as s, s.begin():
         # All allocation, refresh and expiry writers share this transaction lock.
         if write:
             s.execute(

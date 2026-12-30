@@ -796,3 +796,26 @@ details.newCase {
 .newCase[open] summary {
   margin-bottom: 10px;
 }
+.chooser > button {
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  justify-content: flex-start;
+}
+.chooser > button svg {
+  color: var(--red);
+}
+.chooser > button svg:last-child {
+  margin-left: auto;
+}
+.chooser > p,
+.chooser details p {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.demoSwitch {
+  justify-self: start;
+  background: #ffe4eb;
+  color: #b61438;
+  font-size: 14px;
+}

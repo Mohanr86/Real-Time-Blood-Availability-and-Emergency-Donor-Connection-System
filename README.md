@@ -1,5 +1,7 @@
 # LifeLink
 
+[Deploy the five-role demo on Render Free](https://render.com/deploy?repo=https://github.com/Mohanr86/Real-Time-Blood-Availability-and-Emergency-Donor-Connection-System) · [Deployment instructions](docs/render.md)
+
 [Phone installation and sharing](docs/mobile.md) · [Offline interactive simulation](demo/tour.html)
 
 An academic application for coordinating blood requests and tracking staff-confirmed stock. No patient names are required. No stock, institution, donor or emergency is seeded. Use fictitious data in an isolated demonstration. Contact emergency services and the hospital directly in an emergency. This software has no clinical validation.
