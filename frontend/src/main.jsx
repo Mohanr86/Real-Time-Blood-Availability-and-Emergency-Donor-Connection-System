@@ -1,4 +1,4 @@
-import { PhoneNav, PhoneHome, Install, NetworkStatus } from "./Phone";
+import { PhoneNav, PhoneHome, PhoneHeader, PhoneProfile, Install, NetworkStatus } from "./Phone";
 import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Link, useLocation } from "react-router-dom";
@@ -1024,6 +1024,7 @@ function Dashboard({ data, act, live }) {
         </button>
       </aside>
       <main className="content">
+        <PhoneHeader />
         {demo && (
           <button className="demoSwitch" onClick={() => act("logout")}>
             <Users /> {ta ? "பாத்திரத்தை மாற்று" : "Switch role"} · Demo only
@@ -1229,7 +1230,8 @@ function Dashboard({ data, act, live }) {
         )}
         {page === "Settings" && (
           <div className="card">
-            <h2>{me.name}</h2>
+            <PhoneProfile me={me} nav={nav} t={t} />
+            <h2 className="profileName">{me.name}</h2>
             {donor && (
               <form onSubmit={submit("preferences")}>
                 <Preferences user={me} />

@@ -10,3 +10,13 @@ __pycache__/
 *.key
 *.log
 backups/
+
+# Android artifacts and private signing material
+*.keystore
+*.jks
+*.apk
+*.apk.idsig
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/build/
+mobile/android/build/

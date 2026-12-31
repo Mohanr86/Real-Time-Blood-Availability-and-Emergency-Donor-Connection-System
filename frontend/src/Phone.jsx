@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Droplet, Heart, Moon, Sun, UserRound,
   ChevronRight,
   Ellipsis,
   LogOut,
   Smartphone,
   X,
 } from "lucide-react";
-import art from "./art.svg";
+
 
 let promptEvent;
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -152,6 +153,16 @@ export function PhoneNav({ role, nav, page, t, ta, logout, count }) {
   );
 }
 
+const rolesTitle = {donor:"Ready to help?", hospital:"Care starts here", bank:"Every unit matters", admin:"A trusted community"};
+const actionHelp = {Requests:"Track requests and the next step", "Blood search":"Search by blood group and component", Alerts:"View donation invitations", Settings:"Manage your profile and preferences", Inventory:"Review available blood units", Appointments:"Coordinate donation visits", Accounts:"Manage community access", "Audit log":"Review the activity history"};
+export function PhoneHeader() {
+ const [dark,setDark]=useState(localStorage.getItem("lifelink-theme")==="dark");
+ useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("lifelink-theme",dark?"dark":"light");},[dark]);
+ return <div className="phoneOnly brandBar"><Link to="/Overview"><span><Droplet fill="currentColor" /></span>LifeLink</Link><button className="light" aria-label={dark?"Use light theme":"Use dark theme"} onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button></div>;
+}
+export function PhoneProfile({me,nav,t}) {
+ return <div className="phoneOnly profileIntro"><div className="profilePerson"><span><UserRound/></span><div><h2>{me.name}</h2><p>{me.role === "bank"?"Blood bank":me.role} account</p><small className="accountBadge">{me.role==="donor"?(me.available?"Available donor":"Invitations paused"):"Signed in"}</small></div></div><h3>My activity</h3><div className="profileLinks">{Object.entries(nav).filter(([n])=>!["Settings","Overview"].includes(n)).map(([n,I])=><Link key={n} to={"/"+n}><I/>{t(n)}<ChevronRight/></Link>)}</div><h3>Preferences</h3></div>;
+}
 export function PhoneHome({ data, nav, ta, t }) {
   const { me, cases, alerts, accounts, stock } = data;
   const open = cases.filter(
@@ -200,19 +211,15 @@ export function PhoneHome({ data, nav, ta, t }) {
   }[me.role] || [open.length, "Active requests", "நடப்புக் கோரிக்கைகள்"];
   return (
     <div className="phoneOnly quick">
-      <div className="summary">
-        <div>
-          <strong>{summary[0]}</strong>
-          <p>{summary[ta ? 2 : 1]}</p>
-        </div>
-        <img alt="" src={art} />
-      </div>
+      <div className="welcome"><small>{ta ? "LifeLink வரவேற்கிறது" : "Welcome to LifeLink"}</small><h2>{ta ? "ஒவ்வொரு துளியும் ஒரு உயிர்." : "A little help. A life changed."}</h2><p>{ta ? "இரத்தம் தேவைப்படுவோரை உதவ விரும்புவோருடன் இணைக்கிறோம்." : "Connect with your care team and make every donation count."}</p></div>
+      <div className="summary"><Heart /><h2>{me.role === "patient" ? "Need blood?" : rolesTitle[me.role]}</h2><p>{summary[0]} {summary[ta ? 2 : 1].toLowerCase()}</p><Link className="primary" to={"/"+actions[0][0]}>{ta ? actions[0][2] : actions[0][1]}<ArrowRight /></Link></div>
+      <h3>{ta ? "எப்படி உதவலாம்" : "How can we help?"}</h3>
       {actions.map(([name, en, tm], i) => {
         const Icon = nav[name];
         return (
-          <Link key={name} className={i === 0 ? "primary" : ""} to={"/" + name}>
+          <Link key={name} className="actionTile" to={"/" + name}>
             <Icon />
-            {ta ? tm : en}
+            <span>{ta ? tm : en}<small>{actionHelp[name]}</small></span>
             <ArrowRight />
           </Link>
         );
