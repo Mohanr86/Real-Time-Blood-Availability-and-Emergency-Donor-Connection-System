@@ -1,0 +1,17 @@
+FROM node:24-alpine AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci --no-audit
+COPY frontend/ ./
+RUN VITE_PUBLIC_DEMO=false npm run build
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend backend
+COPY --from=web /web/dist public
+RUN chmod -R a+rX backend public && useradd -m lifelink && mkdir models && chown lifelink models
+USER lifelink
+ENV LIFELINK_STATIC=/app/public OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+CMD ["sh","-c","exec python -m uvicorn backend.live:create_app --factory --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --limit-concurrency 96 --no-access-log"]

@@ -1,0 +1,24 @@
+# Select this Blueprint path for the shared authenticated app.
+# Supply a persistent PostgreSQL database with PostGIS support separately.
+services:
+  - type: web
+    name: lifelink-live
+    runtime: docker
+    plan: free
+    branch: lifelink
+    dockerfilePath: ./Dockerfile.live
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: LIFELINK_KEY
+        generateValue: true
+      - key: LIFELINK_ADMIN_EMAIL
+        sync: false
+      - key: LIFELINK_ADMIN_PASSWORD
+        generateValue: true
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"

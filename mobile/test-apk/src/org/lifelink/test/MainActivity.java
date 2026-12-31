@@ -7,7 +7,7 @@ import android.widget.*;
 import android.net.Uri;
 public class MainActivity extends Activity {
  WebView web; LinearLayout root; String origin="";
- public void onCreate(Bundle b){super.onCreate(b);home();open("",true);}
+ public void onCreate(Bundle b){super.onCreate(b);home();int id=getResources().getIdentifier("live_url","string",getPackageName());String live=id==0?"":getString(id);if(live.isEmpty()){open("",true);}else{origin=live;open(live,false);}}
  void home(){
   if(web!=null){web.destroy();web=null;}
   root=new LinearLayout(this);root.setOrientation(1);root.setPadding(24,48,24,24);root.setBackgroundColor(Color.WHITE);setContentView(root);root.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(v.getPaddingLeft(),insets.getSystemWindowInsetTop(),v.getPaddingRight(),insets.getSystemWindowInsetBottom());return insets;});
