@@ -11,3 +11,7 @@ Build with Android SDK platform/build-tools 35, ECJ 3.38, Java and zip. Set `AND
 Validation: APK signature and manifest verified. The bundled HTML passed Playwright workflow, persistence, role, profile, dark-theme and 320–768px layout checks. The connected app passed all-five-role mobile smoke tests and the full API workflow. No physical Android device or emulator was available, so installation and Android WebView execution still need device testing.
 
 Serve `assets` on localhost port 3190 and run `.venv/bin/python tests/mobile_offline.py` from the repository root to reproduce offline UI checks. Screenshots are browser captures of the app content, not device captures.
+
+## Direct-login live build
+
+Use `build-live.sh` with `LIFELINK_WEB_URL` set to the verified deployed origin. Live mode has no URL input or connection setup button. It opens the server's login page immediately, provides Retry after a network failure, and exits on Android Back at the root page. The normal build without an origin retains the separate offline test mode. A live build is blocked when the origin is missing. Version code 3 supports updating the earlier signed test installation.
