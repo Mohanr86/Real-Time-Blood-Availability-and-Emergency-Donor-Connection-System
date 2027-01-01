@@ -1,0 +1,68 @@
+name: Publish verified Blood Connect test APK
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful Blood Connect build run ID
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN: ${{ inputs.build_run }}
+    steps:
+      - name: Validate build provenance
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN" > run.json
+          python3 - <<'PY'
+          import json, os
+          r=json.load(open('run.json'))
+          assert r['conclusion']=='success', 'Build must have succeeded'
+          assert r['path']=='.github/workflows/blood-connect-apk.yml', 'Unexpected workflow'
+          assert r['head_repository']['full_name']==os.environ['GH_REPO'], 'Unexpected source repository'
+          assert r['head_branch']=='lifelink', 'Unexpected branch'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('commit='+r['head_sha']+'\n')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: Blood-Connect-Android-APK
+          path: apk
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+      - name: Verify artifact and Android signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c apk/SHA256SUMS.txt
+          sdk_build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$sdk_build_tools/apksigner" verify --verbose apk/Blood-Connect.apk > apk/APK-VERIFICATION.txt
+          "$sdk_build_tools/aapt" dump badging apk/Blood-Connect.apk >> apk/APK-VERIFICATION.txt
+          cat apk/APK-VERIFICATION.txt
+      - name: Publish test download
+        env:
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'MD'
+          Android test APK built from the Blood Connect source in this repository. Opens directly to authentication with Firebase project blood-connect-c821e. There is no server URL setup screen.
+
+          Static analysis passed and all three login widget tests passed. APK checksum and Android signing verification passed. This is a debug-signed test build, not a Play Store release. Minimum Android version is recorded in APK-VERIFICATION.txt.
+
+          Live Firebase login, Firestore access rules, and multi-device behavior have not been verified. Enable Email/Password authentication and configure Firestore in the project before testing registration and shared data. Use fictional test data.
+
+          Upstream project: https://github.com/Tasfiq17/blood-connect-flutter
+          MD
+          gh release create "blood-connect-test-$BUILD_RUN" apk/Blood-Connect.apk apk/SHA256SUMS.txt apk/APK-VERIFICATION.txt --target "$SOURCE_COMMIT" --title "Blood Connect Android test APK" --notes-file notes.md --prerelease
