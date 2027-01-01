@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "110913001600",
+    "project_id": "blood-connect-c821e",
+    "storage_bucket": "blood-connect-c821e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110913001600:android:25abe1be17c6ab863b6e65",
+        "android_client_info": {
+          "package_name": "com.example.blood"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxEaUHaFBy_6xXg2-sIT3G6K2CCPREGrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

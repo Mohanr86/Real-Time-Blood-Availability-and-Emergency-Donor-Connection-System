@@ -1,0 +1,21 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "blood-connect-c821e",
+          "appId": "1:110913001600:android:25abe1be17c6ab863b6e65",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "blood-connect-c821e",
+          "configurations": {
+            "android": "1:110913001600:android:25abe1be17c6ab863b6e65"
+          }
+        }
+      }
+    }
+  }
+}
